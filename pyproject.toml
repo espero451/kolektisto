@@ -1,0 +1,17 @@
+[project]
+name = "kolektisto"
+version = "1.0.0"
+description = "Simple tool to recursively collect the contents of text files into one file."
+requires-python = ">=3.10"
+authors = [
+    {name = "espero451"}
+]
+
+[project.urls]
+"Homepage" = "https://github.com/espero451/kolektisto"
+
+[project.scripts]
+kolektisto = "kolektisto:main"
+
+[tool.setuptools]
+py-modules = ["kolektisto"]
