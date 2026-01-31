@@ -3,13 +3,13 @@
 Simple tool to recursively collect the contents of text files into one file.
 
 
-### Install:
+## Install:
 ```
 pipx install .
 ```
 
 
-### Use:
+## Use:
 ```
 kollektisto /path/ --depth 4 --ext .py .ini .yaml --output output.txt
 ```
@@ -21,8 +21,10 @@ kollektisto /path/
 Check DEFAULTS section.
 
 
-### Defaults:
+## Defaults:
 
+```
 DEPTH = 10
 EXT = [".py", ".ini", ".yaml"]
 OUTPUT = "output.txt"
+```
