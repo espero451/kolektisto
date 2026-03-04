@@ -11,7 +11,7 @@ pipx install .
 
 ## Use:
 ```
-kollektisto /path/ --depth 4 --ext .py .ini .yaml --output output.txt
+kollektisto /path/ --depth 4 --ext .py .yaml --exclude tmp --output output.txt
 ```
 or just
 ```

@@ -1,14 +1,15 @@
 # HOW TO USE:
-# python3 kollektisto.py /path/ --depth 4 --ext .py .ini .yaml --output output.txt
+# python3 kolektisto.py /path/ --depth 4 --ext .py .ini .yaml --exclude .git venv node_modules --output output.txt
 
 # OR JUST:
-# python3 kollektisto.py /path/
+# python3 kolektisto.py /path/
 
 # DEFAULTS:
 
 DEPTH = 10
 EXT = [".py", ".ini", ".yaml"]
 OUTPUT = "output.txt"
+EXCLUDE = []
 
 ########################################################################
 
@@ -16,10 +17,35 @@ import argparse
 from pathlib import Path
 
 
+# Check whether file or any part of its relative path matches exclude patterns.
+def should_exclude(path: Path, root: Path, exclude_patterns: set[str]) -> bool:
+    try:
+        relative = path.relative_to(root)
+    except ValueError:
+        return False
+
+    parts = set(relative.parts)
+
+    # match by:
+    # - full filename
+    # - folder name
+    # - substring in relative path
+    for pattern in exclude_patterns:
+        if pattern in parts:
+            return True
+        if pattern in relative.name:
+            return True
+        if pattern in str(relative):
+            return True
+
+    return False
+
+
 def scan_and_collect(
     root: Path,
     max_depth: int,
     extensions: set[str],
+    exclude_patterns: set[str],
     output_file: Path,
 ):
     root = root.resolve()
@@ -27,6 +53,9 @@ def scan_and_collect(
     with output_file.open("a", encoding="utf-8") as out:
         for path in root.rglob("*"):
             if not path.is_file():
+                continue
+            
+            if should_exclude(path, root, exclude_patterns):
                 continue
 
             try:
@@ -74,6 +103,12 @@ def main():
         default=OUTPUT,
         help="Output file",
     )
+    parser.add_argument(
+            "--exclude",
+            nargs="+",
+            default=EXCLUDE,
+            help="Files or directories to exclude",
+        )
 
     args = parser.parse_args()
 
@@ -81,6 +116,7 @@ def main():
         root=Path(args.root),
         max_depth=args.depth,
         extensions={e.lower() for e in args.ext},
+        exclude_patterns=set(args.exclude),
         output_file=Path(args.output),
     )
     
